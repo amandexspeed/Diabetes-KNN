@@ -1,23 +1,9 @@
 # Funções auxiliares para carregamento e análise
 from matplotlib import pyplot as plt
 import numpy as np
-import pandas as pd
-from sklearn.base import accuracy_score
-from sklearn.metrics import classification_report
+from sklearn.metrics import accuracy_score, classification_report 
 from sklearn.neighbors import KNeighborsClassifier
-
-
-def carregar_dados(url_treino, url_teste):
-    """Carrega os datasets de treinamento e teste a partir de URLs."""
-    try:
-        df_treino = pd.read_csv(url_treino)
-        print(f"Base de treinamento carregada com sucesso de: {url_treino}")
-        df_teste = pd.read_csv(url_teste)
-        print(f"Base de testes carregada com sucesso de: {url_teste}")
-        return df_treino, df_teste
-    except Exception as e:
-        print(f"Erro ao carregar os dados. Verifique as URLs: {e}")
-        return None, None
+import preprocessamento as pp
 
 def plotar_resultados(X_teste, y_teste, previsoes, titulo):
     """Gera um gráfico de dispersão para comparar previsões com valores reais."""
@@ -86,38 +72,43 @@ def executar_knn(df_treino, df_teste, titulo_analise, titulo_plot):
     # Plotando os resultados
     plotar_resultados(X_teste, y_teste, previsoes, titulo_plot)
 
-# --- Execução da análise para os dados brutos ---
-df_treino_bruto, df_teste_bruto = carregar_dados(url_treinamento_bruto, url_teste_bruto)
-if df_treino_bruto is not None and df_teste_bruto is not None:
-    executar_knn(df_treino_bruto, df_teste_bruto, 
-                 "Análise com Dados Brutos (sem pré-processamento)",
-                 "Comparação de Classificação com Dados Brutos")
+def init():
+    print("Iniciando análise KNN para diagnóstico de diabetes...")
+    # --- Execução da análise para os dados brutos ---
+    df_treino_bruto, df_teste_bruto = pp.carregar_dados(pp.url_treinamento, pp.url_teste)
+    if df_treino_bruto is not None and df_teste_bruto is not None:
+        executar_knn(df_treino_bruto, df_teste_bruto, 
+                    "Análise com Dados Brutos (sem pré-processamento)",
+                    "Comparação de Classificação com Dados Brutos")
 
-# --- Execução da análise para os dados processados ---
-df_treino_processado, df_teste_processado = carregar_dados(url_treinamento_processado, url_teste_processado)
-if df_treino_processado is not None and df_teste_processado is not None:
-    executar_knn(df_treino_processado, df_teste_processado, 
-                 "Análise com Dados Processados (limpos e normalizados)",
-                 "Comparação de Classificação com Dados Processados")
+    # --- Execução da análise para os dados processados ---
+    df_treino_processado, df_teste_processado = pp.carregar_dados_tratados(pp.url_treinamento, pp.url_teste)
+    if df_treino_processado is not None and df_teste_processado is not None:
+        executar_knn(df_treino_processado, df_teste_processado, 
+                    "Análise com Dados Processados (limpos e normalizados)",
+                    "Comparação de Classificação com Dados Processados")
 
-# --- Exemplo de previsão para novos dados (usando o modelo processado) ---
-print("\n--- Exemplo de Previsão para Novos Dados ---")
+    # --- Exemplo de previsão para novos dados (usando o modelo processado) ---
+    print("\n--- Exemplo de Previsão para Novos Dados ---")
 
-if df_treino_processado is not None:
-    X_treino_proc = df_treino_processado.iloc[:, :-1]
-    y_treino_proc = df_treino_processado.iloc[:, -1]
-    
-    # Re-treinando o modelo com dados processados para a previsão final
-    knn_model_proc = KNeighborsClassifier(n_neighbors=5)
-    knn_model_proc.fit(X_treino_proc, y_treino_proc)
+    if df_treino_processado is not None:
+        X_treino_proc = df_treino_processado.iloc[:, :-1]
+        y_treino_proc = df_treino_processado.iloc[:, -1]
+        
+        # Re-treinando o modelo com dados processados para a previsão final
+        knn_model_proc = KNeighborsClassifier(n_neighbors=5)
+        knn_model_proc.fit(X_treino_proc, y_treino_proc)
 
-    # Exemplo de um novo paciente. Lembre-se que este novo dado também deve ser processado
-    # de forma similar aos dados de treinamento antes de ser usado na previsão.
-    novo_paciente_proc = np.array([[6, 148, 72, 35, 0, 33.6, 0.627, 50]])
-    previsao_novo = knn_model_proc.predict(novo_paciente_proc)
+        # Exemplo de um novo paciente. Lembre-se que este novo dado também deve ser processado
+        # de forma similar aos dados de treinamento antes de ser usado na previsão.
+        novo_paciente_proc = np.array([[6, 148, 72, 35, 0, 33.6, 0.627, 50]])
+        previsao_novo = knn_model_proc.predict(novo_paciente_proc)
 
-    print(f"Dados do novo paciente (brutos): {novo_paciente_proc}")
-    if previsao_novo[0] == 1:
-        print("Previsão (modelo processado): O paciente tem diabetes.")
-    else:
-        print("Previsão (modelo processado): O paciente não tem diabetes.")
+        print(f"Dados do novo paciente (brutos): {novo_paciente_proc}")
+        if previsao_novo[0] == 1:
+            print("Previsão (modelo processado): O paciente tem diabetes.")
+        else:
+            print("Previsão (modelo processado): O paciente não tem diabetes.")
+
+if __name__ == "__main__":
+    init()

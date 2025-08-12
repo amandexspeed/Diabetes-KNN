@@ -4,7 +4,7 @@ from sklearn import preprocessing
 
 remover_outliers = True
 url_treinamento = "https://raw.githubusercontent.com/amandexspeed/Diabetes-IA/refs/heads/main/treinamento.csv"
-url_teste = "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+url_teste = "https://raw.githubusercontent.com/amandexspeed/Diabetes-KNN/refs/heads/main/teste.csv"
 
 def carregar_dados(url_treino, url_teste):
     """Carrega os datasets de treinamento e teste a partir de URLs."""
